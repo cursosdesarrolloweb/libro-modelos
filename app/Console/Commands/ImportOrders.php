@@ -23,8 +23,13 @@ class ImportOrders extends Command
         ];
 
         foreach ($orders as $data) {
-            $order = $user->orders()->create(['status' => OrderStatus::Paid, 'total' => 1500]);
-            $order->markAsShipped($data['tracking_number']);
+            $user->orders()->forceCreate([
+                'status' => OrderStatus::Shipped,
+                'total' => 1500,
+                'tracking_number' => $data['tracking_number'],
+                'shipped_at' => $data['shipped_at'],
+                'status_changed_at' => $data['shipped_at'],
+            ]);
         }
 
         $this->info('Pedidos importados: 3');

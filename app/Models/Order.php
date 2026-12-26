@@ -3,11 +3,9 @@
 namespace App\Models;
 
 use App\Enums\OrderStatus;
-use App\Mail\OrderShippedMail;
 use App\Models\Builders\OrderBuilder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Mail;
 
 class Order extends Base\Order
 {
@@ -43,17 +41,5 @@ class Order extends Base\Order
         }
 
         $this->save();
-    }
-
-    public function markAsShipped(string $trackingNumber): void
-    {
-        $this->fill([
-            'tracking_number' => $trackingNumber,
-            'shipped_at' => now(),
-        ]);
-
-        $this->changeStatus(OrderStatus::Shipped);
-
-        Mail::to($this->user)->queue(new OrderShippedMail($this));
     }
 }

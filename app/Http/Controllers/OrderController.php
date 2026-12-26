@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\CancelOrderAction;
+use App\Actions\ShipOrderAction;
 use App\Enums\OrderStatus;
 use App\Http\Requests\ShipOrderRequest;
 use App\Models\Invoice;
@@ -51,18 +53,23 @@ class OrderController extends Controller
         ]);
     }
 
-    public function cancel(Order $order): RedirectResponse
-    {
+    public function cancel(
+        Order $order,
+        CancelOrderAction $cancelOrder,
+    ): RedirectResponse {
         abort_unless($order->canBeCancelled(), 403);
 
-        $order->changeStatus(OrderStatus::Cancelled);
+        $cancelOrder($order);
 
         return back();
     }
 
-    public function ship(Order $order, ShipOrderRequest $request): RedirectResponse
-    {
-        $order->markAsShipped($request->validated('tracking_number'));
+    public function ship(
+        Order $order,
+        ShipOrderRequest $request,
+        ShipOrderAction $shipOrder,
+    ): RedirectResponse {
+        $shipOrder($order, $request->validated('tracking_number'));
 
         return back();
     }
