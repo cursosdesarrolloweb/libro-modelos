@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Enums\OrderStatus;
 use App\Mail\OrderShippedMail;
 use App\Models\Builders\OrderBuilder;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -58,12 +57,6 @@ class Order extends Model
                 $this->total / 100, 2, ',', '.'
             ).' €',
         );
-    }
-
-    public function scopePriority(Builder $query): void
-    {
-        $query->where('total', '>=', 50000)
-            ->orWhere('status_changed_at', '<=', now()->subDays(3));
     }
 
     public function markAsShipped(string $trackingNumber): void

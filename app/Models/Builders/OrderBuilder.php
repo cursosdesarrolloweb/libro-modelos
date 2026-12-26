@@ -21,4 +21,12 @@ class OrderBuilder extends Builder
     {
         return $this->paid()->whereNull('tracking_number');
     }
+
+    public function priority(): self
+    {
+        return $this->where(fn (self $query) => $query
+            ->where('total', '>=', 50000)
+            ->orWhere('status_changed_at', '<=', now()->subDays(3))
+        );
+    }
 }
