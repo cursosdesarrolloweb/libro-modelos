@@ -19,7 +19,9 @@ class OrderBuilder extends Builder
 
     public function readyToShip(): self
     {
-        return $this->paid()->whereNull('tracking_number');
+        return $this->paid()
+            ->whereNull('tracking_number')
+            ->whereNotNull('shipping_address');
     }
 
     public function priority(): self
