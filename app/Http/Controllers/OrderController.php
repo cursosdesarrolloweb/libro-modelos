@@ -55,7 +55,7 @@ class OrderController extends Controller
     {
         abort_unless($order->canBeCancelled(), 403);
 
-        $order->update(['status' => OrderStatus::Cancelled]);
+        $order->changeStatus(OrderStatus::Cancelled);
 
         return back();
     }

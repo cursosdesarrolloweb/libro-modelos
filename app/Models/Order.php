@@ -11,15 +11,6 @@ use Illuminate\Support\Facades\Mail;
 
 class Order extends Base\Order
 {
-    protected static function booted(): void
-    {
-        static::saving(function (Order $order) {
-            if ($order->isDirty('status')) {
-                $order->status_changed_at = now();
-            }
-        });
-    }
-
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -43,13 +34,25 @@ class Order extends Base\Order
         ], true);
     }
 
+    public function changeStatus(OrderStatus $status): void
+    {
+        $this->status = $status;
+
+        if ($this->isDirty('status')) {
+            $this->status_changed_at = now();
+        }
+
+        $this->save();
+    }
+
     public function markAsShipped(string $trackingNumber): void
     {
-        $this->update([
-            'status' => OrderStatus::Shipped,
+        $this->fill([
             'tracking_number' => $trackingNumber,
             'shipped_at' => now(),
         ]);
+
+        $this->changeStatus(OrderStatus::Shipped);
 
         Mail::to($this->user)->queue(new OrderShippedMail($this));
     }
