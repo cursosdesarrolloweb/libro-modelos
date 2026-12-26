@@ -5,7 +5,7 @@ namespace App\Models;
 use App\Enums\OrderStatus;
 use App\Mail\OrderShippedMail;
 use App\Models\Builders\OrderBuilder;
-use Illuminate\Database\Eloquent\Casts\Attribute;
+use App\Models\Concerns\HasFormattedTotal;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Mail;
 
 class Order extends Model
 {
-    use HasFactory;
+    use HasFactory, HasFormattedTotal;
 
     protected $fillable = [
         'user_id', 'status', 'total', 'shipping_address',
@@ -48,15 +48,6 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
-    }
-
-    protected function formattedTotal(): Attribute
-    {
-        return Attribute::make(
-            get: fn () => number_format(
-                $this->total / 100, 2, ',', '.'
-            ).' €',
-        );
     }
 
     public function markAsShipped(string $trackingNumber): void
