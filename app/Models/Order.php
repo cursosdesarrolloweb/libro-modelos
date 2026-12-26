@@ -20,14 +20,31 @@ class Order extends Model
         'tracking_number', 'shipped_at',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'shipped_at' => 'datetime',
+            'status_changed_at' => 'datetime',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (Order $order) {
+            if ($order->isDirty('status')) {
+                $order->status_changed_at = now();
+            }
+        });
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function scopePending(Builder $query): void
+    public function items(): HasMany
     {
-        $query->where('status', 'pending');
+        return $this->hasMany(OrderItem::class);
     }
 
     protected function shippingAddress(): Attribute
@@ -36,11 +53,6 @@ class Order extends Model
             get: fn (string $value) => json_decode($value, true),
             set: fn (array $value) => json_encode($value),
         );
-    }
-
-    public function items(): HasMany
-    {
-        return $this->hasMany(OrderItem::class);
     }
 
     protected function statusLabel(): Attribute
@@ -53,17 +65,11 @@ class Order extends Model
         });
     }
 
-    public function scopePaid(Builder $query): void
+    protected function unitsCount(): Attribute
     {
-        $query->where('status', 'paid');
-    }
-
-    protected function casts(): array
-    {
-        return [
-            'shipped_at' => 'datetime',
-            'status_changed_at' => 'datetime',
-        ];
+        return Attribute::make(
+            get: fn () => $this->items()->sum('quantity'),
+        );
     }
 
     protected function formattedTotal(): Attribute
@@ -75,26 +81,20 @@ class Order extends Model
         );
     }
 
+    public function scopePending(Builder $query): void
+    {
+        $query->where('status', 'pending');
+    }
+
+    public function scopePaid(Builder $query): void
+    {
+        $query->where('status', 'paid');
+    }
+
     public function scopePriority(Builder $query): void
     {
         $query->where('total', '>=', 50000)
             ->orWhere('status_changed_at', '<=', now()->subDays(3));
-    }
-
-    protected function unitsCount(): Attribute
-    {
-        return Attribute::make(
-            get: fn () => $this->items()->sum('quantity'),
-        );
-    }
-
-    protected static function booted(): void
-    {
-        static::saving(function (Order $order) {
-            if ($order->isDirty('status')) {
-                $order->status_changed_at = now();
-            }
-        });
     }
 
     public function markAsShipped(string $trackingNumber): void
