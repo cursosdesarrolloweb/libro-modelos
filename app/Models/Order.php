@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\OrderStatus;
 use App\Mail\OrderShippedMail;
+use App\Models\Builders\OrderBuilder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -59,16 +60,6 @@ class Order extends Model
         );
     }
 
-    public function scopePending(Builder $query): void
-    {
-        $query->where('status', OrderStatus::Pending);
-    }
-
-    public function scopePaid(Builder $query): void
-    {
-        $query->where('status', OrderStatus::Paid);
-    }
-
     public function scopePriority(Builder $query): void
     {
         $query->where('total', '>=', 50000)
@@ -94,9 +85,8 @@ class Order extends Model
         ], true);
     }
 
-    public function scopeReadyToShip(Builder $query): void
+    public function newEloquentBuilder($query): OrderBuilder
     {
-        $query->where('status', OrderStatus::Paid)
-            ->whereNull('tracking_number');
+        return new OrderBuilder($query);
     }
 }
