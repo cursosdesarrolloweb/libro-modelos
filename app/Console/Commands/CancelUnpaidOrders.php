@@ -16,7 +16,10 @@ class CancelUnpaidOrders extends Command
     {
         $cancelled = Order::pending()
             ->where('created_at', '<', now()->subDays(7))
-            ->update(['status' => OrderStatus::Cancelled]);
+            ->update([
+                'status' => OrderStatus::Cancelled,
+                'status_changed_at' => now(),
+            ]);
 
         $this->info("Pedidos cancelados: {$cancelled}");
 
