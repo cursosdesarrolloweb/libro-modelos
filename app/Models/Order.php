@@ -23,6 +23,7 @@ class Order extends Model
     protected function casts(): array
     {
         return [
+            'shipping_address' => 'array',
             'shipped_at' => 'datetime',
             'status_changed_at' => 'datetime',
         ];
@@ -45,14 +46,6 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
-    }
-
-    protected function shippingAddress(): Attribute
-    {
-        return Attribute::make(
-            get: fn (string $value) => json_decode($value, true),
-            set: fn (array $value) => json_encode($value),
-        );
     }
 
     protected function statusLabel(): Attribute
