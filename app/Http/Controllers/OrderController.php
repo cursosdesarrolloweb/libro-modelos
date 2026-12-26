@@ -55,7 +55,7 @@ class OrderController extends Controller
 
     public function cancel(Order $order): RedirectResponse
     {
-        abort_unless(in_array($order->status, [OrderStatus::Pending, OrderStatus::Paid], true), 403);
+        abort_unless($order->canBeCancelled(), 403);
 
         $order->update(['status' => OrderStatus::Cancelled]);
 

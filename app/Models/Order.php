@@ -85,4 +85,12 @@ class Order extends Model
 
         Mail::to($this->user)->queue(new OrderShippedMail($this));
     }
+
+    public function canBeCancelled(): bool
+    {
+        return in_array($this->status, [
+            OrderStatus::Pending,
+            OrderStatus::Paid,
+        ], true);
+    }
 }

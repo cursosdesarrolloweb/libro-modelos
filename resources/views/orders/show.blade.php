@@ -11,7 +11,7 @@
         <p>Factura {{ $invoice->number }}: {{ $invoice->formatted_total }}</p>
     @endforeach
 
-    @if ($order->status === OrderStatus::Pending)
+    @if ($order->canBeCancelled())
         <form method="post" action="{{ route('orders.cancel', $order) }}">
             @csrf
             <button>Cancelar pedido</button>
