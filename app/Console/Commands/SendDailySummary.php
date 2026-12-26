@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Enums\OrderStatus;
 use App\Models\Order;
 use Illuminate\Console\Command;
 
@@ -14,9 +13,7 @@ class SendDailySummary extends Command
 
     public function handle(): int
     {
-        $orders = Order::where('status', OrderStatus::Paid)
-            ->whereNull('tracking_number')
-            ->oldest()->get();
+        $orders = Order::readyToShip()->oldest()->get();
 
         $this->info("Pedidos por enviar: {$orders->count()}");
 

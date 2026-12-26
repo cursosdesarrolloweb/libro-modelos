@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\OrderStatus;
 use App\Models\Order;
 use Illuminate\View\View;
 
@@ -13,9 +12,7 @@ class DashboardController extends Controller
         return view('dashboard', [
             'pending' => Order::pending()->count(),
             'paid' => Order::paid()->count(),
-            'toShip' => Order::where('status', OrderStatus::Paid)
-                ->whereNull('tracking_number')
-                ->count(),
+            'toShip' => Order::readyToShip()->count(),
         ]);
     }
 }

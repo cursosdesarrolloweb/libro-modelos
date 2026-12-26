@@ -29,9 +29,7 @@ class OrderController extends Controller
 
     public function toShip(): View
     {
-        $orders = Order::where('status', OrderStatus::Paid)
-            ->whereNull('tracking_number')
-            ->oldest()->get();
+        $orders = Order::readyToShip()->oldest()->get();
 
         return view('orders.list', ['title' => 'Pedidos por enviar', 'orders' => $orders]);
     }

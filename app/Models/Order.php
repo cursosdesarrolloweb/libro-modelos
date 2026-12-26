@@ -93,4 +93,10 @@ class Order extends Model
             OrderStatus::Paid,
         ], true);
     }
+
+    public function scopeReadyToShip(Builder $query): void
+    {
+        $query->where('status', OrderStatus::Paid)
+            ->whereNull('tracking_number');
+    }
 }
