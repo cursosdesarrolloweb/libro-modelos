@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\OrderStatus;
 use App\Http\Requests\ShipOrderRequest;
 use App\Models\Invoice;
 use App\Models\Order;
@@ -20,14 +21,14 @@ class OrderController extends Controller
 
     public function cancelled(): View
     {
-        $orders = Order::where('status', 'canceled')->get();
+        $orders = Order::where('status', OrderStatus::Cancelled)->get();
 
         return view('orders.list', ['title' => 'Pedidos cancelados', 'orders' => $orders]);
     }
 
     public function toShip(): View
     {
-        $orders = Order::where('status', 'paid')
+        $orders = Order::where('status', OrderStatus::Paid)
             ->whereNull('tracking_number')
             ->oldest()->get();
 
@@ -51,9 +52,9 @@ class OrderController extends Controller
 
     public function cancel(Order $order): RedirectResponse
     {
-        abort_unless(in_array($order->status, ['pending', 'paid'], true), 403);
+        abort_unless(in_array($order->status, [OrderStatus::Pending, OrderStatus::Paid], true), 403);
 
-        $order->update(['status' => 'cancelled']);
+        $order->update(['status' => OrderStatus::Cancelled]);
 
         return back();
     }

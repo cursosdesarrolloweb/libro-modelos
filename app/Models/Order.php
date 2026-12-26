@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\OrderStatus;
 use App\Mail\OrderShippedMail;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -23,6 +24,7 @@ class Order extends Model
     protected function casts(): array
     {
         return [
+            'status' => OrderStatus::class,
             'shipping_address' => 'array',
             'shipped_at' => 'datetime',
             'status_changed_at' => 'datetime',
@@ -48,16 +50,6 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
-    protected function statusLabel(): Attribute
-    {
-        return Attribute::make(get: fn () => match ($this->status) {
-            'pending' => 'Pendiente',
-            'paid' => 'Pagado',
-            'shipped' => 'Enviado',
-            'cancelled' => 'Cancelado',
-        });
-    }
-
     protected function unitsCount(): Attribute
     {
         return Attribute::make(
@@ -76,12 +68,12 @@ class Order extends Model
 
     public function scopePending(Builder $query): void
     {
-        $query->where('status', 'pending');
+        $query->where('status', OrderStatus::Pending);
     }
 
     public function scopePaid(Builder $query): void
     {
-        $query->where('status', 'paid');
+        $query->where('status', OrderStatus::Paid);
     }
 
     public function scopePriority(Builder $query): void
@@ -93,7 +85,7 @@ class Order extends Model
     public function markAsShipped(string $trackingNumber): void
     {
         $this->update([
-            'status' => 'shipped',
+            'status' => OrderStatus::Shipped,
             'tracking_number' => $trackingNumber,
             'shipped_at' => now(),
         ]);

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\OrderStatus;
 use App\Models\Order;
 use Illuminate\Console\Command;
 
@@ -15,7 +16,7 @@ class CancelUnpaidOrders extends Command
     {
         $cancelled = Order::pending()
             ->where('created_at', '<', now()->subDays(7))
-            ->update(['status' => 'cancelled']);
+            ->update(['status' => OrderStatus::Cancelled]);
 
         $this->info("Pedidos cancelados: {$cancelled}");
 

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\OrderStatus;
 use App\Models\User;
 use Illuminate\Console\Command;
 
@@ -22,7 +23,7 @@ class ImportOrders extends Command
         ];
 
         foreach ($orders as $data) {
-            $order = $user->orders()->create(['status' => 'paid', 'total' => 1500]);
+            $order = $user->orders()->create(['status' => OrderStatus::Paid, 'total' => 1500]);
             $order->markAsShipped($data['tracking_number']);
         }
 
