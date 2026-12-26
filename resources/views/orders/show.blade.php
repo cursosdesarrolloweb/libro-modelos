@@ -4,7 +4,7 @@
 @section('content')
     <p>Estado: <span class="{{ $order->status->color() }}">{{ $order->status->label() }}</span></p>
     <p>Último cambio: {{ $order->status_changed_at?->format('d/m/Y H:i') }}</p>
-    <p>Unidades: {{ $order->units_count }}</p>
+    <p>Unidades: {{ $order->units_count ?? 0 }}</p>
     <p>Total: {{ $order->formatted_total }}</p>
     <p>Envío: {{ $order->shipping_address['city'] ?? 'Recogida en la tienda' }}</p>
     @foreach ($invoices as $invoice)

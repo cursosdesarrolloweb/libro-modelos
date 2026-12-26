@@ -14,7 +14,8 @@ class OrderController extends Controller
 {
     public function index(): View
     {
-        $orders = Order::latest()->take(50)->get();
+        $orders = Order::withSum('items as units_count', 'quantity')
+            ->latest()->take(50)->get();
 
         return view('orders.index', ['orders' => $orders]);
     }
@@ -44,6 +45,8 @@ class OrderController extends Controller
 
     public function show(Order $order): View
     {
+        $order->loadSum('items as units_count', 'quantity');
+
         return view('orders.show', [
             'order' => $order,
             'invoices' => Invoice::where('order_id', $order->id)->get(),

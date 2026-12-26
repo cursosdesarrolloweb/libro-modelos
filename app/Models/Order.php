@@ -50,13 +50,6 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
-    protected function unitsCount(): Attribute
-    {
-        return Attribute::make(
-            get: fn () => $this->items()->sum('quantity'),
-        );
-    }
-
     protected function formattedTotal(): Attribute
     {
         return Attribute::make(

@@ -8,7 +8,7 @@
                 <td><a href="{{ route('orders.show', $order) }}">{{ $order->id }}</a></td>
                 <td>{{ $order->user_id }}</td>
                 <td><span class="{{ $order->status->color() }}">{{ $order->status->label() }}</span></td>
-                <td>{{ $order->units_count }}</td>
+                <td>{{ $order->units_count ?? 0 }}</td>
                 <td>{{ $order->formatted_total }}</td>
             </tr>
         @endforeach
